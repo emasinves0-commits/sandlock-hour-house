@@ -1,78 +1,83 @@
-// SANDLOCK — the Hour House of Sefra Dunes.
-// Every lock you open tips another sand chute into the one room:
-// the sand buries the low clues and lifts you to the high ones,
-// so the order you loot in is the puzzle.
+// SANDLOCK configuration: every tunable number of the hour-house in one place,
+// so the room, the clock and the rival all read from the same ledger.
+export const ROOM = {
+  width: 1280,
+  height: 720,
+  floorY: 612,          // where the sand surface starts before any lock is opened
+  sandRisePerLock: 74,  // pixels the floor climbs each time a chute tips
+  chuteSeconds: 2.4,    // how long a sand pour takes to settle
+  slowChuteAt: 150,     // seconds left when the ceiling chute starts its slow pour
+};
 
-export const W = 1280;
-export const H = 720;
-export const ROOM = { x: 36, y: 92, w: 1208, h: 512 }; // one room, single frame
-export const FLOOR_Y = 604;
-export const SAND_STEP = 46;          // px of sand per opened lock / slow chute
-export const SAND_MAX = 5;            // marks: at 5 the room wins
-export const TIME_LIMIT = 480;        // 8:00 on Warden Pell's ledger
-export const SLOW_CHUTE_EVERY = 150;  // seconds between uninvited sand marks
-export const HINT_STALL = 45;         // hint unlocks only once the room stalls
+export const CLOCK = {
+  totalSeconds: 8 * 60,       // Warden Pell gives you eight minutes
+  rivalSeconds: 6 * 60 + 12,  // Mara Vane escaped in 6:12; beat her ghost
+  hintStallSeconds: 45,       // a hint is offered only after the room stalls
+};
 
-// Content volume, all of it generated and solver-checked in world.js:
-// 12 layouts x 48 gauge codes x 24 dial orders = 13,824 seeded rooms.
-export const LAYOUTS = 12;
-export const CODE_SEEDS = 48;
-export const DIAL_ORDERS = 24;
-export const SEEDED_ROOMS = LAYOUTS * CODE_SEEDS * DIAL_ORDERS;
+export const LOCKS = [
+  {
+    id: 'safe',
+    plate: 'LOCK 1 · KEYPAD SAFE',
+    blurb: 'The gauge poster above it is not decoration.',
+  },
+  {
+    id: 'dial',
+    plate: 'LOCK 2 · SYMBOL DIAL CABINET',
+    blurb: 'Too high to reach — until the sand lifts you.',
+  },
+  {
+    id: 'door',
+    plate: 'LOCK 3 · CRANK DOOR',
+    blurb: 'Two half-keys, one oil can, and the weathervane order.',
+  },
+];
 
-export const WARDEN = 'Warden Pell';
-export const RIVAL = 'Mara Vane';
-export const RIVAL_TIME = 372;        // Mara escaped in 6:12; beat her ledger line
-export const CURRENCY = 'glass marks';
-
-export const SYMBOLS = ['SUN', 'MOON', 'STAR', 'WAVE', 'KEY', 'EYE'];
-export const SYMBOL_GLYPH = { SUN: '☀', MOON: '☾', STAR: '★', WAVE: '≈', KEY: '⚿', EYE: '◉' };
+export const SYMBOLS = ['sun', 'wave', 'key', 'moon', 'star', 'shell'];
+export const SYMBOL_GLYPHS = { sun: '☀', wave: '≈', key: '⚷', moon: '☾', star: '★', shell: '◍' };
 
 export const ITEMS = {
-  scoop:    { name: 'Brass scoop',   glyph: '🥄', use: 'Dig buried hotspots out of the sand' },
-  token:    { name: 'Copper token',  glyph: '◍',  use: 'Worth 25 glass marks on the ledger' },
-  seedcoin: { name: 'Glass seed',    glyph: '◆',  use: 'Worth 40 glass marks; it hums near sand' },
-  oil:      { name: 'Oil can',       glyph: '🫗', use: 'Free a rusted crank' },
-  journal:  { name: 'Pell journal',  glyph: '▤',  use: 'Read the warden’s rules again' },
-  ironkey:  { name: 'Iron key',      glyph: '⚿',  use: 'Turns in the door’s first plate' },
-  dialring: { name: 'Dial ring',     glyph: '◎',  use: 'The missing ring of the cabinet dial' },
-  crank:    { name: 'Door crank',    glyph: '⟳',  use: 'Winds the final lock, if oiled' },
-  halfA:    { name: 'Half-key A',    glyph: '⌐',  use: 'One half of the warden’s key' },
-  halfB:    { name: 'Half-key B',    glyph: '¬',  use: 'The other half, hidden low' },
-  wholekey: { name: 'Warden key',    glyph: '⚷',  use: 'Both halves, joined. It wants the door.' },
+  brassHalf:   { name: 'Brass half-key',  glyph: '🗝', note: 'Warm from the safe. Teeth on one side only.' },
+  ironHalf:    { name: 'Iron half-key',   glyph: '🔑', note: 'Cold from the cabinet. It wants its other half.' },
+  joinedKey:   { name: 'Joined key',      glyph: '🗝', note: 'Brass and iron, clicked into one true key.' },
+  oilCan:      { name: 'Oil can',         glyph: '🛢', note: 'For a crank that has not turned in years.' },
+  crankHandle: { name: 'Crank handle',    glyph: '⚙', note: 'Heavy. The door socket is shaped exactly like this.' },
+  lens:        { name: 'Gauge lens',      glyph: '🔍', note: 'Makes small numbers honest.' },
+  note:        { name: 'Pell\u2019s note', glyph: '✉', note: '\u201cThe sand is the ladder. Mind what it buries.\u201d' },
+  shell:       { name: 'Clock shell',     glyph: '🐚', note: 'It ticks when held to the ear. A keepsake.' },
 };
+
 export const INVENTORY_SLOTS = 8;
 
-// Hotspots: level low buries at sand>=1, high needs sand>=1 or the stool.
-export const HOTSPOTS = [
-  { id: 'rug',       label: 'Woven rug',        x: 120,  y: 540, w: 190, h: 52, level: 'low' },
-  { id: 'plant',     label: 'Glass fern',       x: 64,   y: 452, w: 84,  h: 120, level: 'low' },
-  { id: 'grate',     label: 'Floor grate',      x: 356,  y: 556, w: 110, h: 40, level: 'low' },
-  { id: 'barrel',    label: 'Oil barrel',       x: 486,  y: 470, w: 86,  h: 110, level: 'low' },
-  { id: 'toolbox',   label: 'Toolbox',          x: 600,  y: 516, w: 110, h: 62, level: 'low' },
-  { id: 'desk',      label: 'Ledger desk',      x: 196,  y: 420, w: 210, h: 104, level: 'mid' },
-  { id: 'books',     label: 'Bookcase',         x: 448,  y: 252, w: 150, h: 232, level: 'mid' },
-  { id: 'poster',    label: 'Gauge poster',     x: 640,  y: 190, w: 190, h: 150, level: 'mid' },
-  { id: 'safe',      label: 'Keypad safe · LOCK 1', x: 856, y: 392, w: 150, h: 150, level: 'mid' },
-  { id: 'cabinet',   label: 'Dial cabinet · LOCK 2', x: 856, y: 176, w: 150, h: 150, level: 'high' },
-  { id: 'door',      label: 'Hour door · LOCK 3', x: 1052, y: 216, w: 158, h: 388, level: 'mid' },
-  { id: 'stool',     label: 'Stool',            x: 742,  y: 520, w: 76,  h: 60, level: 'low' },
-  { id: 'lamp',      label: 'Hanging lamp',     x: 560,  y: 104, w: 70,  h: 96, level: 'high' },
-  { id: 'window',    label: 'Arched window',    x: 92,   y: 150, w: 196, h: 230, level: 'mid' },
-  { id: 'shelf',     label: 'High shelf',       x: 330,  y: 168, w: 150, h: 54, level: 'high' },
-  { id: 'map',       label: 'Dune map',         x: 1046, y: 120, w: 164, h: 76, level: 'high' },
-  { id: 'kettle',    label: 'Kettle',           x: 742,  y: 452, w: 70,  h: 56, level: 'mid' },
-  { id: 'chutes',    label: 'Sand chutes',      x: 330,  y: 96,  w: 620, h: 58, level: 'high' },
-];
-
 export const ACHIEVEMENTS = [
-  'Looted low before Lock 1', 'Dug a buried clue back', 'Keypad first try',
-  'Dial first try', 'Beat Mara Vane (6:12)', 'No hints', 'No wrong codes',
-  'Escaped with sand to spare', 'Found both glass seeds',
+  ['first-pour', 'First Pour', 'Open the keypad safe and tip the first chute.'],
+  ['plain-sight', 'Plain Sight', 'Read the gauge poster before touching the keypad.'],
+  ['lifted', 'Lifted', 'Stand on risen sand to reach the dial cabinet.'],
+  ['dial-true', 'Dial True', 'Set the three symbols in the mural order.'],
+  ['joined', 'Joined', 'Click the two half-keys into one.'],
+  ['oiled', 'Well Oiled', 'Oil the crank before you turn it.'],
+  ['vane-order', 'Vane Order', 'Turn the crank in the weathervane sequence.'],
+  ['beat-mara', 'Beat Mara', 'Escape faster than Mara Vane\u2019s 6:12.'],
+  ['keepsake', 'Keepsake', 'Take the clock shell out with you.'],
 ];
 
-export const ENDINGS = [
-  'Dry boots — out before the second chute',
-  'Knee-deep — out with sand in every pocket',
-  'The room keeps you — Pell adds a line to the ledger',
-];
+export const ENDINGS = {
+  swift: 'SWIFT ENDING — You step into daylight with sand still pouring behind you. Mara Vane, watching from the dune, applauds once, annoyed.',
+  buried: 'BURIED ENDING — The last chute tips as the door gives. You crawl out under a dune of your own making, key still in hand.',
+  warden: 'WARDEN ENDING — The clock runs out, but Pell finds every lock open and the room solved. \u201cClose enough,\u201d he says, and turns the key himself.',
+};
+
+export const PALETTE = {
+  wallTop: '#2b2118',
+  wallBottom: '#4a3826',
+  timber: '#6b4a2a',
+  timberDark: '#4c3319',
+  brass: '#c9973f',
+  brassLight: '#e8c476',
+  sand: '#d9b878',
+  sandDark: '#b8934f',
+  ink: '#f3e7cf',
+  dim: '#b8a888',
+  danger: '#e0654a',
+  good: '#8fce6e',
+};
